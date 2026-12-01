@@ -8,7 +8,7 @@ const FALL_GRAVITY_RATE = 2;  // 落ちるときは、重力を何倍にする�
 const MAX_HP = 5;             // HP の最大
 const HIT_TIME = 1.5;           // 当たってから、当たらない時間（秒）
 
-const player = { x: 80, y: 20, w: 32, h: 32, vx: 0, vy: 0, isGrounded: false, jumpsLeft: MAX_JUMPS, state: "idle", frameIndex: 0, frameTimer: 0, facing: 1 ,hp: MAX_HP, hitTimer: 0};
+const player = { x: 80, y: 20, w: 32, h: 32, vx: 0, vy: 0, isGrounded: false, jumpsLeft: MAX_JUMPS, state: "idle", frameIndex: 0, frameTimer: 0, facing: 1 ,hp: MAX_HP, hitTimer: 0,aim: 0};
 // 最初の値に戻す（★ main.js の resetGame から呼ばれる）
 function resetPlayer() {
   player.x = 80;
@@ -114,6 +114,11 @@ function updatePlayer(dt) {
     player.hitTimer = player.hitTimer - dt;
   }
 
+   // 照準の向き：プレイヤーの中心から見たマウスの角度（９-６）
+  const pcx = player.x + player.w / 2;
+  const pcy = player.y + player.h / 2;
+  player.aim = Math.atan2(mouse.y - pcy, mouse.x - pcx);   // y の差が先
+
   // 画面の左右・上から出ないように位置を戻す
   if (player.x < 0) {
     player.x = 0;
@@ -147,4 +152,14 @@ function drawPlayer() {
   ctx.fillStyle = "#e8eeff";
   ctx.font = "14px monospace";
     ctx.fillText("vy = " + player.vy.toFixed(0) + "   jumpsLeft = " + player.jumpsLeft + "   state = " + player.state + "   frameIndex = " + player.frameIndex + "   hp = " + player.hp, 10, 20);
+    ctx.fillText("aim = " + Math.round(player.aim * 180 / Math.PI), 10, 80);   // 照準の向き（度）（９-６）
+}
+// 砲身を描く：照準の向きに回して描く（９-６）（★ main.js の draw から呼ばれる）
+function drawCannon() {
+  ctx.save();                                                       // 道具の今の状態を覚えておく
+  ctx.translate(player.x + player.w / 2, player.y + player.h / 2);  // 原点をキャラの中心へ移す
+  ctx.rotate(player.aim);                                           // 照準の向きだけ回す
+  ctx.fillStyle = "#ffd166";
+  ctx.fillRect(0, -3, 28, 6);                                       // 右向き（角度 0）に描く
+  ctx.restore();                                                    // 道具の状態を元に戻す
 }
