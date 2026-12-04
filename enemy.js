@@ -2,7 +2,8 @@
 const MAX_ENEMIES = 6;   // 敵は、同時にこの数まで
 // ① 作る：敵を1体作って返す関数（呼ぶたびに、新しい敵が1体できる）
 function createEnemy(x, vx,kind) {   //kindで敵の種類を変えられるようにしている
-  return { x: x, y: floor.y - 32, w: 32, h: 32, vx: vx, alive: true, kind: kind, turnTimer: 0.8 + Math.random() * 2 };    //0.8〜2.8秒の間でランダムな値を最初に設定
+  const baseY = floor.y - 32;
+  return { x: x, y: baseY,baseY: baseY, w: 32, h: 32, vx: vx, alive: true, kind: kind, turnTimer: 0.8 + Math.random() * 2, wavePhase: 0, waveSpeed: 5, waveAmp: 24};    //0.8〜2.8秒の間でランダムな値を最初に設定
 }
 
 // ② 入れる：敵をまとめて入れる配列（７-６で入れ直すので let）
@@ -17,6 +18,7 @@ function resetEnemies() {
   enemies.push(createEnemy(380, -120));
   enemies.push(createEnemy(540, 60));
   enemies.push(createEnemy(680, 90, "fickle"));
+  enemies.push(createEnemy(260, 100, "wave")); // 波打ちながら横に進む敵
   // ↑ 授業でくじの敵を足した人は、その行（const special = … から enemies.push(special); まで）もここへ
   spawnTimer = 0;
   nextSpawn = 2;
@@ -59,6 +61,11 @@ function updateEnemies(dt) {
       enemy.x = canvas.width - enemy.w;
       enemy.vx = -enemy.vx;
     }
+    // 波打ちながら横に進む敵は、y をサイン波で上下させる
+    if (enemy.kind === "wave") {
+      enemy.wavePhase = enemy.wavePhase + enemy.waveSpeed * dt;
+      enemy.y = enemy.baseY + Math.sin(enemy.wavePhase) * enemy.waveAmp;
+    }
   }
 }
 
@@ -80,8 +87,15 @@ function collideWithEnemies(prevBottom) {
 // ④ 描く：配列の敵を1体ずつ取り出して描く
 function drawEnemies() {
   for (const enemy of enemies) {
-    ctx.fillStyle = enemy.kind === "fickle" ? "#ffd166" : "#ff6b6b";   //気まぐれな敵だけ色を変える
+    if (enemy.kind === "fickle") {
+      ctx.fillStyle = "#ffd166";
+    } else if (enemy.kind === "wave") {
+      ctx.fillStyle = "#7dd3fc";
+    } else {
+      ctx.fillStyle = "#ff6b6b";
+    }
     ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
+  
   }
   ctx.fillStyle = "#e8eeff";
   ctx.fillText("敵 = " + enemies.length, 10, 40);
