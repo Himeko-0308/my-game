@@ -73,6 +73,7 @@ function updateEnemies(dt) {
 function collideWithEnemies(prevBottom) {
   for (const enemy of enemies) {
     if (aabb(player, enemy) && prevBottom <= enemy.y && player.vy > 0) {
+      spawnSparks(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2); // ★ ここに足す
       enemy.alive = false;            // 倒した（状態を書き換える）
       player.vy = -JUMP_SPEED / 2;    // 踏んだら、少し跳ねる
       score = score + 1;              // 点数を足す（★ main.js の score を書き換える）
